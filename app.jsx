@@ -750,9 +750,11 @@ const TodayView = ({ contacts, stages, onSelectContact, onUpdateContact, cadence
         <div className={"text-xs flex-shrink-0 mr-1 " + fu.cls}>{fu.label}</div>
         <div className="flex items-center gap-1 flex-shrink-0" onClick={e => e.stopPropagation()}>
           <button onClick={() => quickMark(c)} className="px-2.5 py-1.5 bg-green-50 text-green-600 rounded-lg text-xs font-medium hover:bg-green-100 active:bg-green-200" title="Mark contacted"><Icon name="check" size={12} /></button>
+          {(() => { const cad = (cadence && cadence[c.stage]) || DEFAULT_CADENCE[c.stage] || 14; return (<>
           <button onClick={() => quickSnooze(c, 1)} className="px-2 py-1.5 bg-blue-50 text-blue-600 rounded-lg text-xs font-medium hover:bg-blue-100 active:bg-blue-200" title="Snooze 1 day">+1d</button>
           <button onClick={() => quickSnooze(c, 3)} className="px-2 py-1.5 bg-blue-50 text-blue-600 rounded-lg text-xs font-medium hover:bg-blue-100 active:bg-blue-200" title="Snooze 3 days">+3d</button>
-          <button onClick={() => quickSnooze(c, 7)} className="px-2 py-1.5 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-medium hover:bg-indigo-100 active:bg-indigo-200" title="Snooze 1 week">+7d</button>
+          <button onClick={() => quickSnooze(c, cad)} className="px-2 py-1.5 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-medium hover:bg-indigo-100 active:bg-indigo-200" title={`Snooze to ${c.stage} cadence (${cad}d)`}>+{cad}d</button>
+          </>); })()}
         </div>
       </div>
     );
@@ -1241,9 +1243,11 @@ const ContactsView = ({ contacts, onSelectContact, onUpdateContact, onDeleteCont
                 <div className={"text-xs " + fu.cls}>{fu.label}</div>
                 <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
                   <button onClick={quickMarkContacted} className="px-2 py-1.5 bg-green-50 text-green-600 rounded text-xs active:bg-green-100"><Icon name="check" size={12} /></button>
+                  {(() => { const cad = (cadence && cadence[c.stage]) || DEFAULT_CADENCE[c.stage] || 14; return (<>
                   <button onClick={e => quickSnooze(e, 1)} className="px-2 py-1.5 bg-blue-50 text-blue-600 rounded text-xs active:bg-blue-100">+1d</button>
                   <button onClick={e => quickSnooze(e, 3)} className="px-2 py-1.5 bg-blue-50 text-blue-600 rounded text-xs active:bg-blue-100">+3d</button>
-                  <button onClick={e => quickSnooze(e, 7)} className="px-2 py-1.5 bg-blue-50 text-blue-600 rounded text-xs active:bg-blue-100">+7d</button>
+                  <button onClick={e => quickSnooze(e, cad)} title={`Snooze to ${c.stage} cadence (${cad}d)`} className="px-2 py-1.5 bg-indigo-50 text-indigo-600 rounded text-xs active:bg-indigo-100">+{cad}d</button>
+                  </>); })()}
                 </div>
               </div>
             </div>
@@ -1289,9 +1293,11 @@ const ContactsView = ({ contacts, onSelectContact, onUpdateContact, onDeleteCont
                   <td className="p-3" onClick={e => e.stopPropagation()}>
                     <div className="quick-action flex items-center gap-1">
                       <button onClick={quickMarkContacted} className="px-2 py-1 bg-green-50 text-green-600 rounded text-xs hover:bg-green-100" title="Mark contacted"><Icon name="check" size={12} /></button>
+                      {(() => { const cad = (cadence && cadence[c.stage]) || DEFAULT_CADENCE[c.stage] || 14; return (<>
                       <button onClick={e => quickSnooze(e, 1)} className="px-2 py-1 bg-blue-50 text-blue-600 rounded text-xs hover:bg-blue-100" title="Snooze 1 day">+1d</button>
                       <button onClick={e => quickSnooze(e, 3)} className="px-2 py-1 bg-blue-50 text-blue-600 rounded text-xs hover:bg-blue-100" title="Snooze 3 days">+3d</button>
-                      <button onClick={e => quickSnooze(e, 7)} className="px-2 py-1 bg-blue-50 text-blue-600 rounded text-xs hover:bg-blue-100" title="Snooze 1 week">+7d</button>
+                      <button onClick={e => quickSnooze(e, cad)} className="px-2 py-1 bg-indigo-50 text-indigo-600 rounded text-xs hover:bg-indigo-100" title={`Snooze to ${c.stage} cadence (${cad}d)`}>+{cad}d</button>
+                      </>); })()}
                     </div>
                   </td>
                 </tr>
@@ -1503,9 +1509,11 @@ const FollowUpsView = ({ contacts, stages, onSelectContact, onUpdateContact, cad
                 <div className="flex items-center gap-2 flex-shrink-0 ml-3" onClick={e => e.stopPropagation()}>
                   <div className="quick-action flex items-center gap-1">
                     <button onClick={quickMark} className="px-2 py-1 bg-green-50 text-green-600 rounded text-xs hover:bg-green-100" title="Mark contacted"><Icon name="check" size={12} /></button>
+                    {(() => { const cad = (cadence && cadence[c.stage]) || DEFAULT_CADENCE[c.stage] || 14; return (<>
                     <button onClick={e => quickSnooze(e, 1)} className="px-1.5 py-1 bg-blue-50 text-blue-600 rounded text-xs hover:bg-blue-100" title="Snooze 1 day">+1d</button>
                     <button onClick={e => quickSnooze(e, 3)} className="px-1.5 py-1 bg-blue-50 text-blue-600 rounded text-xs hover:bg-blue-100" title="Snooze 3 days">+3d</button>
-                    <button onClick={e => quickSnooze(e, 7)} className="px-1.5 py-1 bg-blue-50 text-blue-600 rounded text-xs hover:bg-blue-100" title="Snooze 1 week">+7d</button>
+                    <button onClick={e => quickSnooze(e, cad)} className="px-1.5 py-1 bg-indigo-50 text-indigo-600 rounded text-xs hover:bg-indigo-100" title={`Snooze to ${c.stage} cadence (${cad}d)`}>+{cad}d</button>
+                    </>); })()}
                   </div>
                   <div className="text-right">
                     <div className={"text-xs " + alertCls}>{alertText}</div>
