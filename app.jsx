@@ -159,9 +159,7 @@ const calculateNextFollowUp = (stage, cadence, fromDate) => {
   const days = (cadence && cadence[stage]) || DEFAULT_CADENCE[stage] || 14;
   const d = fromDate ? new Date(fromDate + 'T00:00:00') : new Date();
   d.setDate(d.getDate() + days);
-  const result = d.toISOString().split('T')[0];
-  const t = today();
-  return result < t ? t : result;
+  return d.toISOString().split('T')[0];
 };
 
 const formatDate = (d) => {
@@ -179,9 +177,7 @@ const calculateClientCheckIn = (days, fromDate) => {
   const n = (typeof days === 'number' && days > 0) ? days : CLIENT_CHECKIN_DEFAULT;
   const d = fromDate ? new Date(fromDate + 'T00:00:00') : new Date();
   d.setDate(d.getDate() + n);
-  const result = d.toISOString().split('T')[0];
-  const t = today();
-  return result < t ? t : result;
+  return d.toISOString().split('T')[0];
 };
 
 const getFollowUpStatus = (nextFollowUp) => {
@@ -239,7 +235,7 @@ const migrateData = (data) => {
       lastContactDate: c.lastContactDate || c.lastContacted || '',
       stageChangedAt: c.stageChangedAt || new Date().toISOString()
     };
-    if (!migrated.nextFollowUp || migrated.nextFollowUp < t) {
+    if (!migrated.nextFollowUp) {
       const baseDate = migrated.lastContactDate || t;
       migrated.nextFollowUp = migrated.clientStatus === 'client'
         ? calculateClientCheckIn(data.clientCheckInDays, baseDate)
@@ -2935,10 +2931,16 @@ const App = ({ user, initialCloudData }) => {
       const oldCad = prev.cadence || DEFAULT_CADENCE;
       const changedStages = Object.keys(nc).filter(s => nc[s] !== oldCad[s]);
       if (changedStages.length === 0) return {...prev, cadence: nc};
+      const t = today();
       const updatedContacts = (prev.contacts || []).map(c => {
         if (changedStages.includes(c.stage)) {
-          const baseDate = c.lastContactDate || today();
-          return {...c, nextFollowUp: calculateNextFollowUp(c.stage, nc, baseDate)};
+          const fromLast = calculateNextFollowUp(c.stage, nc, c.lastContactDate || t);
+          // If the natural date (lastContact + newCadence) is already in the
+          // past, the user is explicitly lengthening a cadence to mute these
+          // contacts — give them a fresh grace period from today instead of
+          // flagging them due immediately.
+          const nextFollowUp = fromLast < t ? calculateNextFollowUp(c.stage, nc, t) : fromLast;
+          return {...c, nextFollowUp};
         }
         return c;
       });
